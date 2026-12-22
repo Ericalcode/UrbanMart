@@ -1,0 +1,23 @@
+FROM php:8.3-apache
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libwebp-dev \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /var/www/html
+
+COPY . /var/www/html
+
+RUN mkdir -p /var/www/html/assets/img/uploads \
+    && chown -R www-data:www-data /var/www/html/assets/img/uploads \
+    && chmod 755 /var/www/html/assets/img/uploads
+
+COPY docker/start.sh /usr/local/bin/start-urbanmatt.sh
+RUN chmod +x /usr/local/bin/start-urbanmatt.sh
+
+EXPOSE 80
+CMD ["/usr/local/bin/start-urbanmatt.sh"]
